@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Opening Things 3…</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro", "Helvetica Neue", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: #f5f5f7;
+      color: #1d1d1f;
+    }
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 48px;
+      max-width: 420px;
+      text-align: center;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+    .icon { font-size: 48px; margin-bottom: 16px; }
+    h1 { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+    p { font-size: 15px; color: #6e6e73; line-height: 1.5; margin-bottom: 20px; }
+    a {
+      display: inline-block;
+      background: #007AFF;
+      color: white;
+      text-decoration: none;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-weight: 500;
+      font-size: 15px;
+    }
+    a:hover { background: #0066d6; }
+    .fallback { display: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon">✅</div>
+    <h1>Opening in Things 3…</h1>
+    <p>If Things didn't open automatically, tap the button below.</p>
+    <a id="open-link" href="#">Open in Things 3</a>
+    <div class="fallback" id="fallback">
+      <p style="margin-top: 20px; color: #ff3b30;">
+        Things 3 needs to be installed on this device.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    var hash = decodeURIComponent(window.location.hash.substring(1));
+    if (hash && hash.startsWith('things:')) {
+      document.getElementById('open-link').href = hash;
+      window.location.href = hash;
+      setTimeout(function() {
+        document.getElementById('fallback').style.display = 'block';
+      }, 2000);
+    } else {
+      document.querySelector('h1').textContent = 'No link provided';
+      document.querySelector('p').textContent = 'This page redirects Things 3 deep links. It looks like the URL is missing the link fragment.';
+      document.getElementById('open-link').style.display = 'none';
+    }
+  </script>
+</body>
+</html>
