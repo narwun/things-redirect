@@ -37,33 +37,50 @@
       font-size: 15px;
     }
     a:hover { background: #0066d6; }
-    .fallback { display: none; }
+    .hint {
+      margin-top: 20px;
+      font-size: 13px;
+      color: #86868b;
+    }
   </style>
 </head>
 <body>
   <div class="card">
     <div class="icon">✅</div>
     <h1>Opening in Things 3…</h1>
-    <p>If Things didn't open automatically, tap the button below.</p>
+    <p>If Things didn't open automatically, click the button below.</p>
     <a id="open-link" href="#">Open in Things 3</a>
-    <div class="fallback" id="fallback">
-      <p style="margin-top: 20px; color: #ff3b30;">
-        Things 3 needs to be installed on this device.
-      </p>
-    </div>
+    <p class="hint" id="hint"></p>
   </div>
 
   <script>
-    var hash = decodeURIComponent(window.location.hash.substring(1));
-    if (hash && hash.startsWith('things:')) {
-      document.getElementById('open-link').href = hash;
-      window.location.href = hash;
-      setTimeout(function() {
-        document.getElementById('fallback').style.display = 'block';
-      }, 2000);
+    // Use the raw hash without decoding — the Shortcut already URL-encoded
+    // the query, and decoding it here would corrupt special characters when
+    // the things:// scheme is invoked.
+    var raw = window.location.hash.substring(1);
+
+    if (raw && raw.indexOf('things:') === 0) {
+      var link = document.getElementById('open-link');
+      link.href = raw;
+
+      // Try to auto-open. Browsers (especially Safari on macOS) may block
+      // a custom-scheme navigation that wasn't user-initiated; in that case
+      // the user can just click the button, which is a real <a> tag and
+      // counts as a user gesture.
+      setTimeout(function () {
+        window.location.href = raw;
+      }, 50);
+
+      // Don't claim Things isn't installed — we can't actually detect that
+      // from a web page. Just remind the user the button is there.
+      setTimeout(function () {
+        document.getElementById('hint').textContent =
+          "Still here? Click the button above — your browser may have blocked the automatic redirect.";
+      }, 1500);
     } else {
       document.querySelector('h1').textContent = 'No link provided';
-      document.querySelector('p').textContent = 'This page redirects Things 3 deep links. It looks like the URL is missing the link fragment.';
+      document.querySelector('p').textContent =
+        'This page redirects Things 3 deep links. It looks like the URL is missing the link fragment.';
       document.getElementById('open-link').style.display = 'none';
     }
   </script>
